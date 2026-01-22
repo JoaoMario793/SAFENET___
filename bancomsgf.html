@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco de Mensagens Falsas - Safe Net</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: #e0e6ed;
+            --text-muted: #b2bec3;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #000000, #2E0854);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated particles background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .header.scrolled {
+            padding: 15px 40px;
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: '🛡️';
+            font-size: 1.5rem;
+        }
+
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+
+        .nav a:hover, .nav a.ativo {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+            transform: translateY(-2px);
+        }
+
+        /* Title Section */
+        .titulo {
+            padding: 140px 20px 60px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .titulo h2 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .titulo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 100px;
+            height: 3px;
+            background: var(--primary-gradient);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .explicacao-banco {
+            max-width: 900px;
+            margin: 40px auto 0 auto;
+            line-height: 1.7;
+            font-size: 1.1rem;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+        }
+        
+        .explicacao-banco h3 {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .explicacao-banco p {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        /* LAYOUT VERTICAL DA GALERIA */
+        .galeria-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+
+        .card img {
+            height: 400px;
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+            object-fit: cover;
+            cursor: pointer;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--secondary-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .info {
+            padding: 0 10px;
+        }
+
+        .info h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .info p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            padding-top: 60px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.95);
+        }
+
+        .modal-conteudo {
+            margin: auto;
+            display: block;
+            width: 95%;
+            max-width: 800px;
+            max-height: 90vh;
+            object-fit: contain;
+            animation: zoom 0.6s;
+        }
+
+        @keyframes zoom {
+            from {transform: scale(0.1)}
+            to {transform: scale(1)}
+        }
+
+        .fechar {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .fechar:hover,
+        .fechar:focus {
+            color: #bbb;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 60px 20px 30px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .footer-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .footer-nav a:hover {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        .footer-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 15px 20px;
+            }
+
+            .nav {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .nav a {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+
+            .titulo {
+                padding: 120px 20px 40px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card img {
+                height: 300px;
+            }
+
+            .info h3 {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .card img {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <header class="header" id="header">
+        <div class="logo">SAFE NET</div>
+        <nav class="nav">
+            <a href="index.html">Início</a>
+            <a href="improved_golpes_page.html">Golpes</a>
+            <a href="noticias_melhorada.html">Notícias</a>
+            <a href="bancomsgf.html" class="ativo">Banco de Mensagens Falsas</a>
+            <a href="glossario.html">Glossário</a>
+            <a href="quiz.html">Quiz</a>
+            <a href="faleconosco.html">Fale conosco</a>
+            <a href="sobre_nois_improved.html">Sobre nós</a>
+        </nav>
+    </header>
+
+    <section class="titulo">
+        <h2>Banco de Mensagens Falsas</h2>
+        
+        <div class="explicacao-banco">
+            <h3>Bem-vindo(a) ao Banco de Mensagens Falsas do Safe Net!</h3>
+            <p>
+                Navegar na internet e nas redes sociais exige um olhar crítico. Golpistas e criminosos digitais estão sempre criando novas iscas para roubar seus dados, senhas e dinheiro. Eles usam uma técnica chamada Engenharia Social, explorando a urgência, a curiosidade ou o medo para fazer você clicar, baixar ou pagar sem pensar.
+            </p>
+            <p>
+                Nesta galeria, reunimos exemplos reais de fraudes que circulam por e-mail, WhatsApp e sites.
+            </p>
+        </div>
+    </section>
+
+    <main class="galeria-container">
+        <div class="card">
+            <img src="bmf1.jfif" alt="Print: SMS de falsa transferência bancária da Caixa Econômica" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>SMShing: A Fraude da Falsa Transferência Bancária</h3>
+                <p>O que é e Onde Está o Erro: Este SMS é uma isca clássica de SMShing (Phishing via SMS). O objetivo é gerar pânico ao notificar uma transação de alto valor que você não reconhece. O erro fatal está no link encurtado (Oi.is/). O seu banco nunca pedirá para você clicar em um link estranho para "preservar a integridade da sua conta" ou cancelar uma transação. Se receber algo assim, NÃO CLIQUE. Ligue imediatamente para o número oficial do seu banco para confirmar a informação.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmf2.jfif" alt="Print: Mensagem de WhatsApp sobre 'versão incompatível' pedindo atualização" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Isca de Malware: A Falsa Atualização do WhatsApp</h3>
+                <p>O que é e Onde Está o Erro: Esta é uma tática de engenharia social para instalar malware (software malicioso) no seu celular. A mensagem cria um senso de urgência, alegando que sua versão do WhatsApp está "incompatível", e oferece um link para "atualizar". O erro fatal é: O WhatsApp NUNCA envia mensagens solicitando que você clique em um link dentro da conversa para atualizar o aplicativo. As atualizações legítimas são feitas diretamente pela sua loja de aplicativos oficial (Google Play Store ou Apple App Store). Clicar neste link leva você a baixar um arquivo APK malicioso que pode roubar seus dados, senhas ou até mesmo clonar seu WhatsApp. Proteja-se: Sempre ignore mensagens de atualização em aplicativos de mensagens. Baixe e atualize APENAS pela sua loja oficial.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmf3.jfif" alt="Print: Mensagem de WhatsApp com arquivo ZIP malicioso em nome do Sindireceita" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Malvertising: O vírus no Arquivo ".ZIP" da Receita</h3>
+                <p>O que é e Onde Está o Erro: Esta é uma isca de engenharia social onde o golpista se passa por uma organização oficial (como o Sindireceita - Sindicato Nacional dos Auditores Fiscais da Receita Federal) para que você confie e baixe um arquivo anexado. O erro fatal é: O arquivo anexado é um .zip que contém malware (vírus). Arquivo Suspeito: Organizações oficiais raramente enviam documentos importantes e não solicitados diretamente via WhatsApp, especialmente em formato ZIP. Atenção ao Conteúdo: A própria mensagem anexada no print já avisa que o arquivo tem vírus e que a mensagem não foi enviada pelo Sindireceita, o que é um indicador claro de que o print é para alertar sobre um golpe muito real. Risco à Segurança: Abrir este tipo de arquivo compromete seus dados e seu dispositivo. Proteja-se: Nunca baixe ou abra arquivos ZIP ou executáveis (.exe) enviados por remetentes desconhecidos ou em mensagens não solicitadas. Se for da Receita ou de um banco, sempre confira no site oficial ou entre em contato pelos canais legítimos.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmf4.jfif" alt="Print: E-mail de Phishing com logo da Claro oferecendo 50% de desconto em fatura" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Phishing de Oportunidade: O E-mail da Falsa Fatura com Desconto</h3>
+                <p>O que é e Onde Está o Erro: Este é um golpe de Phishing que usa a curiosidade e a vantagem financeira (um desconto de 50%) como isca, em vez do medo. O objetivo é fazer você baixar um arquivo anexo que, em vez de ser uma fatura, contém um vírus (malware) ou um boleto fraudulento. O erro fatal é: O uso de descontos extraordinários e anexos inesperados. Promessa Irreal: Grandes descontos como 50% em faturas geralmente não são comunicados de forma tão genérica e por meio de um anexo de e-mail não solicitado. Anexo Perigoso: O anexo (provavelmente um PDF malicioso ou um link disfarçado) é o caminho para a infecção. Engenharia Social: O texto explora um evento real ("pandemia") para dar credibilidade à oferta. Proteja-se: Nunca baixe anexos de e-mails sobre faturas ou dívidas. Se houver dúvida sobre um desconto, ignore o e-mail e acesse o site oficial da operadora (ou ligue) para verificar a fatura em sua conta.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmfcinco.jfif" alt="Exemplo de golpe" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Sequestro de Identidade: O Pedido de Pix do Contato Falso</h3>
+                <p>O que é e Onde Está o Erro: Este é um ataque de sequestro de identidade. O golpista usa a isca de que um conhecido, amigo ou familiar "trocou de número" e, na mesma mensagem ou logo em seguida, faz um pedido urgente de depósito ou Pix. O objetivo é induzir a vítima a transferir o dinheiro antes que ela tenha tempo de verificar a identidade do remetente. O erro fatal é o pedido financeiro imediato vindo de um número que você não reconhece. Proteja-se: Nunca transfira dinheiro, mesmo que o pedido venha em nome de um amigo ou colega, sem verificar a identidade. Ligue para o contato no número antigo (o que você já tinha salvo) e use perguntas pessoais que só a pessoa verdadeira saberia responder. Ignore a pressão da urgência.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmfseis.jfif" alt="Exemplo de golpe" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Fraude de Venda (Marketplace/Stories): O Golpe do Falso Desapego</h3>
+                <p>O que é e Onde Está o Erro: Este golpe utiliza o sequestro de conta de um conhecido ou a criação de um perfil falso para anunciar produtos de alto valor (como consoles, eletrônicos ou móveis) por preços muito abaixo do mercado, usando a desculpa de "desapego" ou "ajudando amigos que estão se mudando". O objetivo é convencer a vítima a fazer um Pix imediato como sinal, depósito ou pagamento total antes de retirar o produto. O erro fatal é: A combinação de preço irreal com a pressão por pagamento antecipado. Isca do Preço: Ofertas boas demais para ser verdade, como um PS5 em ótimo estado por R$ 3.000 (abaixo do preço de mercado), são quase sempre fraudes. Sequestro de Perfil: O golpista usa a conta hackeada de um amigo para dar credibilidade. O amigo verdadeiro não sabe que está postando o golpe. Regra de Ouro: Golpistas sempre pedem dinheiro antes da entrega, combinando métodos de pagamento que não permitem estorno (como o Pix). Proteja-se: Nunca pague por produtos vistos em Stories ou anúncios de desapego sem: Ligar (chamada de voz ou vídeo) para o seu amigo/conhecido pelo número que você já tem salvo (fora do chat da rede social) e confirmar se ele realmente postou o anúncio. Exigir a retirada presencial, ou o pagamento apenas na entrega do produto.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmf7.jfif" alt="Exemplo de golpe" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Phishing Bancário: A Falsa "Atualização de Segurança Obrigatória"</h3>
+                <p>O que é e Onde Está o Erro: Este é um golpe clássico de Phishing por e-mail. O golpista se passa por um grande banco (neste caso, o Itaú) e cria um senso de medo ou urgência, alegando que o usuário precisa fazer uma "Atualização de Segurança Obrigatória" ou "Recadastro de Conta" para evitar o bloqueio dos serviços. O objetivo é fazer o usuário clicar no link malicioso ("INICIAR REGULARIZAÇÃO"), que o leva a uma página falsa idêntica ao site do banco, onde ele digitará sua agência, conta e senha, entregando as credenciais diretamente aos criminosos. Os erros fatais são: URL e E-mail Suspeitos: Bancos nunca enviam links diretos para login ou recadastro em e-mails. O endereço do remetente (embora pareça legítimo à primeira vista) geralmente não é o oficial. Ameaça de Bloqueio: A ameaça de que "seus serviços serão bloqueados" é uma tática para induzir o pânico e a ação imediata. Proteja-se: Nunca clique em links de e-mails sobre recadastros, atualizações ou bloqueios. Se receber um aviso como este, feche o e-mail e acesse o site oficial do seu banco (digitando o endereço no navegador) ou use o aplicativo para verificar se há alguma notificação real.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="bmf8.jfif" alt="Exemplo de golpe" onclick="abrirModal(this.src)">
+            <div class="info">
+                <h3>Pirâmide Digital: O Golpe da Renda Extra Fácil (Falsas Avaliações)</h3>
+                <p>O que é e Onde Está o Erro: Este golpe é disseminado em aplicativos de mensagens e redes sociais. O golpista oferece uma renda extra prometendo pagar valores fixos (como R$ 18) por tarefas simples e rápidas, como escrever "avaliações 5 estrelas" para restaurantes ou curtir vídeos. Inicialmente, a vítima recebe um valor pequeno (ganhando confiança), mas é rapidamente induzida a fazer um depósito inicial ou "investimento" para desbloquear "tarefas VIP" com lucros maiores. Esse dinheiro é roubado. Os erros fatais são: Pagamento por Tarefa Simples: Nenhum trabalho legítimo de alto rendimento paga R$ 18 por uma avaliação simples. Depósito para Lucrar: O esquema funciona como uma pirâmide. O dinheiro que paga os primeiros ganhos vem dos novos participantes, e a exigência de um depósito para desbloquear tarefas maiores é a forma de roubar o dinheiro da vítima. Proteja-se: Desconfie de qualquer oportunidade de trabalho que prometa lucros altos e fáceis, especialmente se exigir que você pague ou "invista" dinheiro para começar a receber.</p>
+            </div>
+        </div>
+    </main>
+    
+    <div id="modal" class="modal"> 
+        <span class="fechar" onclick="fecharModal()">&times;</span>
+        <img class="modal-conteudo" id="imagem-expandida">
+    </div>
+
+    <script>
+        // Animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards
+        document.querySelectorAll('.card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Initialize particles
+        createParticles();
+
+        // Modal functions
+        var modal = document.getElementById("modal");
+        var modalImg = document.getElementById("imagem-expandida");
+
+        function abrirModal(srcDaImagem) {
+            modal.style.display = "block";
+            modalImg.src = srcDaImagem;
+        }
+
+        function fecharModal() {
+            modal.style.display = "none";
+        }
+
+        modal.onclick = function(event) {
+            if (event.target === modal) {
+                fecharModal();
+            }
+        }
+    </script>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <nav class="footer-nav">
+                <a href="index.html">Início</a>
+                <a href="improved_golpes_page.html">Golpes</a>
+                <a href="noticias_melhorada.html">Notícias</a>
+                <a href="bancomsgf.html" class="ativo">Banco de Mensagens Falsas</a>
+                <a href="glossario.html">Glossário</a>
+                <a href="quiz.html">Quiz</a>
+                <a href="faleconosco.html">Fale conosco</a>
+                <a href="sobre_nois_improved.html">Sobre nós</a>
+            </nav>
+            <p class="footer-text">&copy; 2025 Safe Net - Todos os direitos reservados. Protegendo você no mundo digital.</p>
+        </div>
+    </footer>
+</body>
+</html>

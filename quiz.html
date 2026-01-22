@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz | Safe Net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-primary: #fff;
+      --text-secondary: #dfe6e9;
+      --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+      --option-correct: linear-gradient(135deg, #00b894, #55efc4);
+      --option-wrong: linear-gradient(135deg, #ff7675, #d63031);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(to right, #000000, #2E0854);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .particle { position: absolute; width: 2px; height: 2px; background: rgba(255,255,255,0.5); border-radius: 50%; animation: float 6s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); opacity:1; } 50% { transform: translateY(-20px); opacity:.5; } }
+
+    .header { position: fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; padding:20px 40px; background:rgba(0,0,0,0.8); backdrop-filter:blur(20px); border-bottom:1px solid var(--glass-border); z-index:1000; }
+    .logo { font-size:1.8rem; font-weight:700; background:var(--primary-gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; display:flex; gap:10px; align-items:center; }
+    .logo::before { content:"🛡️"; }
+    .nav { display:flex; gap:30px; }
+    .nav a { color:var(--text-secondary); text-decoration:none; font-weight:500; padding:8px 16px; border-radius:8px; transition:0.3s; }
+    .nav a:hover, .nav a.active { color:var(--text-primary); background:var(--glass-bg); }
+
+    .hero { text-align:center; padding:120px 20px 40px; z-index:10; position:relative; }
+    .hero h2 { font-size:clamp(2.5rem,5vw,4rem); background:var(--primary-gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:10px; }
+    .hero p { color:var(--text-secondary); font-size:1.2rem; }
+
+    .quiz-container {
+      position: relative;
+      z-index: 10;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      max-width: 800px;
+      margin: 0 auto 100px;
+      padding: 40px;
+      box-shadow: var(--shadow-light);
+    }
+
+    .level-btn {
+      background: linear-gradient(135deg, #00b894, #55efc4);
+      padding: 20px 40px;
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .level-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: all 0.3s ease;
+      padding: 8px;
+    }
+
+    .back-btn:hover {
+      color: var(--text-primary);
+      transform: translateX(-4px);
+    }
+
+    .level-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.3);
+      padding: 4px 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+    }
+
+    .question {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-secondary);
+    }
+
+    .option:hover:not(.disabled) {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .option.correct { 
+      background: var(--option-correct); 
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 0 15px rgba(0,184,148,0.5);
+    }
+    
+    .option.wrong { 
+      background: var(--option-wrong); 
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 0 15px rgba(255,118,117,0.5);
+    }
+
+    .option.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .next-btn, .restart-btn {
+      margin-top: 20px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: var(--secondary-gradient);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .next-btn:hover, .restart-btn:hover {
+      background: var(--primary-gradient);
+      transform: scale(1.05);
+    }
+
+    .progress-bar-container {
+      margin-top: 24px;
+      height: 4px;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary-gradient);
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .score-section {
+      text-align: center;
+      padding: 30px;
+      animation: fadeIn 0.6s ease;
+      position: relative;
+    }
+
+    .score-section h3 {
+      font-size: 2rem;
+      margin-bottom: 15px;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .score-section p { 
+      color: var(--text-secondary); 
+      margin-bottom: 20px; 
+    }
+
+    .score-message {
+      font-size: 1.2rem;
+      margin: 20px 0;
+      color: white;
+    }
+
+    .wrong-answers-list {
+      text-align: left;
+      max-width: 600px;
+      margin: 20px auto;
+      background: rgba(0,0,0,0.2);
+      padding: 16px;
+      border-radius: 10px;
+      list-style: none;
+    }
+
+    .wrong-answers-list li {
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 8px;
+    }
+
+    .wrong-answers-list li:last-child {
+      border-bottom: none;
+    }
+
+    .wrong-question {
+      color: #ff9999;
+      display: block;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .correct-answer {
+      color: #99ffcc;
+      font-size: 0.875rem;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 32px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    @keyframes fadeIn { 
+      from {opacity:0; transform:translateY(20px);} 
+      to {opacity:1; transform:translateY(0);} 
+    }
+
+    .footer {
+      background: rgba(0, 0, 0, 0.9);
+      padding: 60px 20px 30px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .footer-nav a {
+      color: #e0e6ed;
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .footer-nav a:hover {
+      color: #ffffff;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .footer-text {
+      color: #b2bec3;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav { display: none; }
+      .quiz-container { padding: 24px; }
+      .hero h2 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <header class="header">
+    <div class="logo">SAFE NET</div>
+    <nav class="nav">
+      <a href="index.html">Início</a>
+      <a href="improved_golpes_page.html">Golpes</a>
+      <a href="noticias_melhorada.html">Notícias</a>
+       <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+      <a href="glossario.html">Glossário</a>
+      <a href="quiz.html" class="active">Quiz</a>
+      <a href="faleconosco.html">Fale conosco</a>
+      <a href="sobre_nois_improved.html">Sobre nós</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>Quiz de Cibersegurança</h2>
+    <p>Escolha o nível e teste seus conhecimentos!</p>
+  </section>
+
+  <!-- Seleção de Nível -->
+  <div class="quiz-container" id="level-selection">
+    <div style="text-align:center;">
+      <h3 style="margin-bottom:30px;font-size:1.5rem;">Escolha o nível de dificuldade:</h3>
+      <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+        <button class="level-btn" onclick="startQuiz('facil')" style="background:linear-gradient(135deg, #00b894, #55efc4);">
+          🟢 Fácil
+        </button>
+        <button class="level-btn" onclick="startQuiz('medio')" style="background:linear-gradient(135deg, #fdcb6e, #e17055);">
+          🟡 Médio
+        </button>
+        <button class="level-btn" onclick="startQuiz('dificil')" style="background:linear-gradient(135deg, #ff7675, #d63031);">
+          🔴 Difícil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz -->
+  <div class="quiz-container" id="quiz" style="display:none;">
+    <div id="question-container"></div>
+  </div>
+
+  <script>
+    // Partículas
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 6 + 's';
+        p.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    const quizData = {
+      facil: [
+        { question: "1️⃣ O que é phishing?", options: ["Um tipo de antivírus", "Um golpe que usa mensagens falsas para roubar dados", "Um sistema de firewall", "Um aplicativo de segurança"], correct: 1 },
+        { question: "2️⃣ O que significa 2FA?", options: ["Autenticação de dois fatores", "Firewall avançado", "Acesso forçado automático", "Antivírus de alto nível"], correct: 0 },
+        { question: "3️⃣ Qual dessas ações é mais segura?", options: ["Usar a mesma senha em todos os sites", "Desativar o antivírus", "Ativar autenticação em duas etapas", "Baixar programas de sites desconhecidos"], correct: 2 },
+        { question: "4️⃣ O que é um firewall?", options: ["Barreira que controla o tráfego de rede", "Aplicativo de mensagens seguras", "Site de antivírus", "Jogo de segurança"], correct: 0 },
+        { question: "5️⃣ O que fazer se receber um link suspeito?", options: ["Clicar para verificar", "Encaminhar para amigos", "Ignorar e não clicar", "Baixar o conteúdo"], correct: 2 },
+        { question: "6️⃣ Qual é a senha mais segura?", options: ["123456", "senha123", "Mh#9pL@2xK", "meunome"], correct: 2 },
+        { question: "7️⃣ O que é um vírus de computador?", options: ["Programa que protege o PC", "Software malicioso que danifica o sistema", "Aplicativo de limpeza", "Jogo online"], correct: 1 },
+        { question: "8️⃣ É seguro usar Wi-Fi público sem proteção?", options: ["Sim, sempre seguro", "Não, pode expor seus dados", "Sim, se for rápido", "Não faz diferença"], correct: 1 }
+      ],
+      medio: [
+        { question: "1️⃣ O que é ransomware?", options: ["Programa que bloqueia seus arquivos e exige pagamento", "Aplicativo de backup", "Tipo de firewall", "Sistema de antivírus gratuito"], correct: 0 },
+        { question: "2️⃣ O que uma VPN faz?", options: ["Aumenta a velocidade da internet", "Protege sua privacidade e criptografa a conexão", "Deixa os sites mais rápidos", "Remove vírus do computador"], correct: 1 },
+        { question: "3️⃣ O que significa engenharia social?", options: ["Engenharia de software avançada", "Técnica de manipulação para enganar pessoas", "Criação de redes seguras", "Criptografia de dados bancários"], correct: 1 },
+        { question: "4️⃣ O que é spyware?", options: ["Programa que protege o computador", "Software espião que coleta dados", "Aplicativo de antivírus", "Firewall físico"], correct: 1 },
+        { question: "5️⃣ O que é HTTPS?", options: ["Versão insegura do HTTP", "Protocolo seguro com criptografia", "Tipo de vírus", "Rede social"], correct: 1 },
+        { question: "6️⃣ O que é um keylogger?", options: ["Ferramenta de digitação rápida", "Software que registra tudo que você digita", "Protetor de teclado", "Tipo de mouse"], correct: 1 },
+        { question: "7️⃣ O que é certificado SSL?", options: ["Documento de identidade digital", "Certificado que garante conexão segura em sites", "Tipo de antivírus", "Licença de software"], correct: 1 },
+        { question: "8️⃣ O que é malware?", options: ["Software de proteção", "Qualquer software malicioso", "Sistema operacional", "Navegador web"], correct: 1 }
+      ],
+      dificil: [
+        { question: "1️⃣ O que é um ataque DDoS?", options: ["Ataque que sobrecarrega servidores com muitas conexões", "Sistema de backup de dados", "Ferramenta de defesa", "App para segurança"], correct: 0 },
+        { question: "2️⃣ O que é Zero-Day?", options: ["Primeiro dia do mês", "Vulnerabilidade desconhecida sem correção disponível", "Política de senha", "Tipo de backup"], correct: 1 },
+        { question: "3️⃣ O que é SQL Injection?", options: ["Ataque que explora falhas em bancos de dados", "Tipo de antivírus", "Linguagem de programação", "Sistema de backup"], correct: 0 },
+        { question: "4️⃣ O que é Honeypot em segurança?", options: ["Doce para hackers", "Sistema armadilha para detectar ataques", "Tipo de firewall básico", "Rede social"], correct: 1 },
+        { question: "5️⃣ O que é XSS (Cross-Site Scripting)?", options: ["Linguagem de programação", "Ataque que injeta scripts maliciosos em sites", "Tipo de navegador", "Sistema operacional"], correct: 1 },
+        { question: "6️⃣ O que é criptografia de ponta a ponta?", options: ["Criptografia apenas no servidor", "Dados criptografados do remetente ao destinatário", "Tipo de firewall", "Backup em nuvem"], correct: 1 },
+        { question: "7️⃣ O que é Man-in-the-Middle (MITM)?", options: ["Ataque onde invasor intercepta comunicação entre duas partes", "Tipo de servidor", "Protocolo de segurança", "Aplicativo de mensagens"], correct: 0 },
+        { question: "8️⃣ O que é Penetration Testing?", options: ["Teste de velocidade de rede", "Simulação de ataque para encontrar vulnerabilidades", "Instalação de software", "Backup de sistema"], correct: 1 }
+      ]
+    };
+
+    const questionContainer = document.getElementById('question-container');
+    const levelSelection = document.getElementById('level-selection');
+    const quizContainer = document.getElementById('quiz');
+    
+    let currentLevel = '';
+    let currentQuestion = 0;
+    let score = 0;
+    let wrongAnswers = [];
+    let selectedOption = null;
+
+    function startQuiz(level) {
+      currentLevel = level;
+      currentQuestion = 0;
+      score = 0;
+      wrongAnswers = [];
+      selectedOption = null;
+      levelSelection.style.display = 'none';
+      quizContainer.style.display = 'block';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = quizData[currentLevel][currentQuestion];
+      const total = quizData[currentLevel].length;
+      const progress = ((currentQuestion + 1) / total) * 100;
+
+      questionContainer.innerHTML = `
+        <div class="quiz-header">
+          <button class="back-btn" onclick="backToLevels()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Voltar</span>
+          </button>
+          <div class="level-badge">${currentLevel}</div>
+        </div>
+
+        <div class="question">${q.question}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `<div class="option" onclick="selectOption(${i})" data-index="${i}">${opt}</div>`).join('')}
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar" style="width: ${progress}%"></div>
+        </div>
+        <div class="progress-text">Questão ${currentQuestion + 1} de ${total}</div>
+      `;
+      selectedOption = null;
+    }
+
+    function selectOption(selected) {
+      if (selectedOption !== null) return; // Impede mudança de resposta
+      
+      selectedOption = selected;
+      const q = quizData[currentLevel][currentQuestion];
+      const options = document.querySelectorAll('.option');
+      
+      options.forEach((opt, i) => {
+        opt.style.pointerEvents = "none";
+        if (i === q.correct) {
+          opt.classList.add('correct');
+        } else if (i === selected) {
+          opt.classList.add('wrong');
+        } else {
+          opt.classList.add('disabled');
+        }
+      });
+
+      if (selected === q.correct) {
+        score++;
+      } else {
+        wrongAnswers.push({ 
+          question: q.question, 
+          correct: q.options[q.correct] 
+        });
+      }
+
+      // Adiciona botão "Próxima"
+      setTimeout(() => {
+        const isLast = currentQuestion >= quizData[currentLevel].length - 1;
+        const btnText = isLast ? 'Ver Resultado' : 'Próxima';
+        questionContainer.innerHTML += `
+          <button class="next-btn" onclick="handleNext()">${btnText}</button>
+        `;
+      }, 300);
+    }
+
+    function handleNext() {
+      currentQuestion++;
+      if (currentQuestion < quizData[currentLevel].length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    function showScore() {
+      const total = quizData[currentLevel].length;
+      const percentage = Math.round((score / total) * 100);
+      let message = '';
+
+      if (percentage >= 80) message = 'Excelente! Você está muito bem preparado! 🏆';
+      else if (percentage >= 60) message = 'Bom trabalho! Continue estudando! 👍';
+      else message = 'Você precisa estudar mais sobre segurança! 📚';
+
+      questionContainer.innerHTML = `
+        <div class="score-section">
+          <button class="back-btn" onclick="backToLevels()" style="position: absolute; top: 0; left: 0;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+
+          <h3>🎯 Resultado Final</h3>
+          <p>Nível: <strong style="text-transform: uppercase;">${currentLevel}</strong></p>
+          <p>Você acertou <strong>${score}</strong> de <strong>${total}</strong> perguntas (${percentage}%).</p>
+          <p class="score-message">${message}</p>
+          
+          ${wrongAnswers.length > 0 ? `
+            <h4 style="color: white; font-weight: 600; margin-top: 24px; margin-bottom: 8px;">Perguntas que você errou:</h4>
+            <ul class="wrong-answers-list">
+              ${wrongAnswers.map(w => `
+                <li>
+                  <strong class="wrong-question">${w.question}</strong>
+                  <span class="correct-answer">Resposta correta: ${w.correct}</span>
+                </li>
+              `).join('')}
+            </ul>
+          ` : ''}
+
+          <div class="button-group">
+            <button class="restart-btn" onclick="restartQuiz()">Tentar novamente</button>
+            <button class="restart-btn" onclick="backToLevels()">Escolher outro nível</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      wrongAnswers = [];
+      selectedOption = null;
+      showQuestion();
+    }
+
+    function backToLevels() {
+      currentLevel = '';
+      currentQuestion = 0;
+      score = 0;
+      wrongAnswers = [];
+      selectedOption = null;
+      quizContainer.style.display = 'none';
+      levelSelection.style.display = 'block';
+    }
+  </script>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <nav class="footer-nav">
+        <a href="index.html">Início</a>
+        <a href="improved_golpes_page.html">Golpes</a>
+        <a href="noticias_melhorada.html">Notícias</a>
+         <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+        <a href="glossario.html">Glossário</a>
+        <a href="quiz.html">Quiz</a>
+        <a href="faleconosco.html">Fale conosco</a>
+        <a href="sobre_nois_improved.html">Sobre nós</a>
+      </nav>
+      <p class="footer-text">&copy; 2025 Safe Net - Todos os direitos reservados. Protegendo você no mundo digital.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

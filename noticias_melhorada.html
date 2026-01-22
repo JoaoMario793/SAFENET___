@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notícias - Safe Net</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --whatsapp-color: #25D366;
+            --copy-color: #f7b731;
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --text-primary: #ffffff;
+            --text-secondary: #dcdde1;
+            --text-muted: #a5b1c2;
+            --shadow-light: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #000000, #2E0854);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0); opacity: 1; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 0.5; }
+        }
+
+        .header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            left: 0;
+            padding: 20px 40px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 999;
+            transition: 0.3s ease;
+        }
+
+        .header.scrolled {
+            padding: 15px 40px;
+            background: rgba(0, 0, 0, 0.95);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo::before {
+            content: "🛡️ ";
+        }
+
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.3s ease;
+        }
+
+        .nav a:hover,
+        .nav a.ativo {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+        }
+
+        .titulo {
+            padding: 150px 20px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .titulo h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .filtros {
+            max-width: 1200px;
+            margin: 20px auto 10px;
+            padding: 20px;
+            background: transparent;
+            z-index: 10;
+            position: relative;
+        }
+
+        .filtro-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .filtro-box label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .filtro-box select {
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.5);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .filtro-box select option {
+            background: #1a1a2e;
+            color: var(--text-primary);
+        }
+
+        .filtro-box select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(0,0,0,0.7);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+            display: flex; 
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-heavy);
+        }
+
+        iframe {
+            width: 100%;
+            height: 220px;
+            border-radius: 16px;
+            margin-bottom: 15px;
+        }
+
+        .info {
+            flex-grow: 1; 
+        }
+
+        .info .data {
+            font-size: 0.9rem;
+            padding: 5px 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .info h3 a {
+            text-decoration: none;
+            color: #fff;
+            background: linear-gradient(135deg, #ffffff 0%, #667eea 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info p {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            opacity: 0.9;
+            margin-bottom: 15px; 
+        }
+
+        .botoes-compartilhar {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end; 
+        }
+
+        .btn-compartilhar {
+            padding: 10px 18px;
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp-color);
+            border: none;
+        }
+        
+        .btn-whatsapp:hover {
+            transform: scale(1.05);
+            background: #1da851;
+        }
+
+        .btn-copiar {
+            border: 1px solid var(--text-primary);
+        }
+
+        .btn-copiar:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 10000;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .footer {
+            margin-top: 50px;
+            background: rgba(0,0,0,0.85);
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .footer-nav {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .footer-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .footer-nav a:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                gap: 15px;
+            }
+            .nav a {
+                font-size: 0.85rem;
+                padding: 6px 10px;
+            }
+            .filtro-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <header class="header" id="header">
+        <div class="logo">SAFE NET</div>
+        <nav class="nav">
+            <a href="index.html">Início</a>
+            <a href="improved_golpes_page.html">Golpes</a>
+            <a href="noticias_melhorada.html" class="ativo">Notícias</a>
+            <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+            <a href="glossario.html">Glossário</a>
+            <a href="quiz.html">Quiz</a>
+            <a href="faleconosco.html">Fale conosco</a>
+            <a href="sobre_nois_improved.html">Sobre nós</a>
+        </nav>
+    </header>
+
+    <section class="titulo">
+        <h2>Notícias</h2>
+    </section>
+
+    <section class="filtros">
+        <div class="filtro-box">
+            <label for="categoria">Categoria:</label>
+            <select id="categoria">
+                <option value="tudo">Todas</option>
+                <option value="famosos">Famosos</option>
+                <option value="pix">Pix</option>
+                <option value="golpe-amor">Golpe do Amor</option>
+                <option value="advogado">Advogado</option>
+                <option value="idosa">Idosa</option>
+                <option value="geral">Geral</option>
+            </select>
+
+            <label for="data">Ordenar por:</label>
+            <select id="data">
+                <option value="recente">Mais recentes</option>
+                <option value="antigo">Mais antigos</option>
+            </select>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <div class="card" data-categoria="famosos" data-data="2024-12-03">
+            <iframe src="https://www.youtube-nocookie.com/embed/WIPUOKdTCw8" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">3 de dez. de 2024</p>
+                <h3><a href="noticia1.html">Manipulação de voz e imagem</a></h3>
+                <p>Criminosos manipulam vozes e imagens de famosos para aplicar golpes sofisticados.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia1.html', 'Manipulação de voz e imagem')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia1.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="pix" data-data="2024-10-01">
+            <iframe src="https://www.youtube-nocookie.com/embed/d52UDtHcPoY" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">1 de out. de 2024</p>
+                <h3><a href="noticia2.html">Ratinho cai em golpe do Pix</a></h3>
+                <p>O apresentador Ratinho perdeu R$ 50 mil em um golpe do Pix. Saiba como evitar.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia2.html', 'Ratinho cai em golpe do Pix')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia2.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="pix" data-data="2024-09-20">
+            <iframe src="https://www.youtube-nocookie.com/embed/4K2IhekxjJk" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">20 de set. de 2024</p>
+                <h3><a href="noticia3.html">BC alerta sobre golpes</a></h3>
+                <p>Banco Central obriga bancos a avisarem usuários antes de Pix suspeitos.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia3.html', 'BC alerta sobre golpes no Pix')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia3.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="golpe-amor" data-data="2025-04-15">
+            <iframe src="https://www.youtube-nocookie.com/embed/vDVi_1rBA54" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">15 de abr. de 2025</p>
+                <h3><a href="noticia4.html">Vítima do golpe do amor</a></h3>
+                <p>Um brasileiro foi enganado por golpistas em um falso relacionamento online.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia4.html', 'Vítima do golpe do amor')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia4.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="geral" data-data="2024-12-19">
+            <iframe src="https://www.youtube-nocookie.com/embed/Ih_TJv0Lhjs" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">19 de dez. de 2024</p>
+                <h3><a href="noticia5.html">Golpista devolve dinheiro!</a></h3>
+                <p>Um golpista se arrependeu e devolveu parte do dinheiro que havia roubado.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia5.html', 'Golpista devolve dinheiro!')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia5.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="advogado" data-data="2025-05-25">
+            <iframe src="https://www.youtube-nocookie.com/embed/kPfbkjtX1ws" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">25 de mai. de 2025</p>
+                <h3><a href="noticia6.html">Golpe do falso advogado</a></h3>
+                <p>Criminosos usam dados reais de processos para enganar vítimas.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia6.html', 'Golpe do falso advogado')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia6.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="geral" data-data="2025-01-20">
+            <iframe src="https://www.youtube-nocookie.com/embed/bd9NHky-8Pk" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">20 de jan. de 2025</p>
+                <h3><a href="noticia7.html">Golpes pela Internet</a></h3>
+                <p>Programa detalha os principais golpes virtuais do Brasil em 2025.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia7.html', 'Golpes pela Internet')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia7.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="idosa" data-data="2025-04-24">
+            <iframe src="https://www.youtube-nocookie.com/embed/wGKhewXUrgg" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">24 de abr. de 2025</p>
+                <h3><a href="noticia8.html">Idosa quase cai em golpe</a></h3>
+                <p>Golpistas fingem ser parentes e pedem dinheiro urgentemente.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia8.html', 'Idosa quase cai em golpe')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia8.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="geral" data-data="2025-07-22">
+            <iframe src="https://www.youtube-nocookie.com/embed/8qybFZnNF5o" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">22 de jul. de 2025</p>
+                <h3><a href="noticia9.html">O perigo do "Juice Jacking"</a></h3>
+                <p>Cuidado ao carregar seu celular em tótems públicos! Seus dados podem estar sendo roubados pelo cabo USB.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia9.html', 'O perigo do Juice Jacking')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia9.html')">
+                    🔗 Copiar Link
+                </button>
+            </div>
+        </div>
+
+        <div class="card" data-categoria="geral" data-data="2025-08-28">
+            <iframe src="https://www.youtube-nocookie.com/embed/U-yHsg8Ln2A" allowfullscreen></iframe>
+            <div class="info">
+                <p class="data">28 de ago. de 2025</p>
+                <h3><a href="noticia10.html">IA e Famosos: O Golpe da Voz Clonada</a></h3>
+                <p>Criminosos usam inteligência artificial para imitar artistas e aplicar golpes de vendas falsas.</p>
+            </div>
+            <div class="botoes-compartilhar">
+                <button class="btn-compartilhar btn-whatsapp" onclick="compartilharWhatsApp('noticia10.html', 'IA e Famosos: O Golpe da Voz Clonada')">
+                    📱 WhatsApp
+                </button>
+                <button class="btn-compartilhar btn-copiar" onclick="copiarLink('noticia10.html')">
+                    🔗 Copiar Link
+                </button>
+            </div> 
+        </div>
+
+    </main>
+
+    <div class="toast" id="toast">✅ Link copiado com sucesso!</div>
+
+    <footer class="footer">
+        <nav class="footer-nav">
+            <a href="index.html">Início</a>
+            <a href="improved_golpes_page.html">Golpes</a>
+            <a href="noticias_melhorada.html">Notícias</a>
+            <a href="bancomsgf.html">Banco de Mensagens Falsas</a>
+            <a href="glossario.html">Glossário</a>
+            <a href="quiz.html">Quiz</a>
+            <a href="faleconosco.html">Fale conosco</a>
+            <a href="sobre_nois_improved.html">Sobre nós</a>
+        </nav>
+        <p class="footer-text">© 2025 Safe Net — Protegendo você no mundo digital.</p>
+    </footer>
+
+    <script>
+        // PARTICLES
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                let p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // HEADER SCROLL
+        window.addEventListener("scroll", () => {
+            const header = document.getElementById("header");
+            if (window.scrollY > 80) header.classList.add("scrolled");
+            else header.classList.remove("scrolled");
+        });
+
+        // FILTRO E ORDENAÇÃO
+        const categoriaFiltro = document.getElementById("categoria");
+        const dataFiltro = document.getElementById("data");
+        const cards = document.querySelectorAll(".card");
+        const container = document.querySelector(".container");
+
+        categoriaFiltro.addEventListener("change", filtrar);
+        dataFiltro.addEventListener("change", filtrar);
+
+        function filtrar() {
+            const categoria = categoriaFiltro.value;
+            const ordemData = dataFiltro.value;
+
+            cards.forEach(card => {
+                let cat = card.getAttribute("data-categoria");
+                if (categoria === "tudo" || categoria === cat) {
+                    card.style.display = "flex";
+                    card.style.opacity = "1";
+                    card.style.transform = "translateY(0)";
+                } else {
+                    card.style.opacity = "0";
+                    card.style.transform = "translateY(-20px)";
+                    setTimeout(() => {
+                        card.style.display = "none";
+                    }, 300);
+                }
+            });
+
+            setTimeout(() => {
+                let cardsArray = Array.from(cards).filter(c => c.style.display !== "none");
+                cardsArray.sort((a, b) => {
+                    let da = new Date(a.getAttribute("data-data"));
+                    let db = new Date(b.getAttribute("data-data"));
+                    return ordemData === "recente" ? db - da : da - db;
+                });
+
+                cardsArray.forEach(card => container.appendChild(card));
+            }, 320);
+        }
+        filtrar();
+
+        // COMPARTILHAMENTO - CORRIGIDO
+        function compartilharWhatsApp(urlNoticia, tituloNoticia) {
+            // Pega o domínio e protocolo (http:// ou https://)
+            const linkBase = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+            const linkCompleto = `${linkBase}/${urlNoticia}`;
+            
+            const textoMensagem = `🚨 NOTÍCIA URGENTE da Safe Net!\n\nConfira: "${tituloNoticia}"\n\nLink: ${linkCompleto}`;
+            
+            const urlWhatsApp = `https://api.whatsapp.com/send?text=${encodeURIComponent(textoMensagem)}`;
+            
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        function copiarLink(urlNoticia) {
+            // Pega o domínio e protocolo (http:// ou https://)
+            const linkBase = window.location.origin + window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+            const linkCompleto = `${linkBase}/${urlNoticia}`;
+
+            // Para debug - mostra o link no console
+            console.log('Link copiado:', linkCompleto);
+
+            navigator.clipboard.writeText(linkCompleto).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('Erro ao copiar o link:', err);
+                const textArea = document.createElement('textarea');
+                textArea.value = linkCompleto;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast();
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>
